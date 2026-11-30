@@ -56,12 +56,15 @@ export function getServices(): Services | null {
 
   // App Check protects the Gemini API from abuse. Debug tokens are used for
   // local development (and are accepted for hackathon judging).
+  // In development the debug provider is used only when no site key is set
+  // (or a debug token is given explicitly); otherwise reCAPTCHA attests localhost.
   const debugToken = env.VITE_APPCHECK_DEBUG_TOKEN;
-  if (env.DEV || debugToken) {
+  const enterpriseKey = env.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY;
+  const hasSiteKey = Boolean(enterpriseKey || env.VITE_RECAPTCHA_SITE_KEY);
+  if (debugToken || (env.DEV && !hasSiteKey)) {
     self.FIREBASE_APPCHECK_DEBUG_TOKEN = debugToken || true;
   }
   let appCheck: AppCheck | null = null;
-  const enterpriseKey = env.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY;
   const v3Key = env.VITE_RECAPTCHA_SITE_KEY;
   const provider = enterpriseKey
     ? new ReCaptchaEnterpriseProvider(enterpriseKey)
