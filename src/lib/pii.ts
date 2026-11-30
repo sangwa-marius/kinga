@@ -167,7 +167,7 @@ const RULES: Rule[] = [
     // Names introduced by a label: "Patient: Eric Mugisha", "Dear Grace,".
     type: 'PERSON',
     re: new RegExp(
-      String.raw`\b(?:[Nn]ame|[Pp]atient|[Cc]lient|[Ee]mployee|[Tt]enant|[Ss]tudent|[Cc]laimant|[Ff]rom|[Tt]o|[Dd]ear|[Ss]incerely|[Rr]egards|[Ss]igned|[Tt]hank you|[Tt]hanks|[Ff]aithfully|[Bb]est)\s*[:,]?\s+(?:${HONORIFIC}\s+)?(${FULL_NAME})`,
+      String.raw`\b(?:[Nn]ame(?:\s+is)?|I\s+am|I'm|[Cc]alled|[Pp]atient|[Cc]lient|[Ee]mployee|[Tt]enant|[Ss]tudent|[Cc]laimant|[Ff]rom|[Tt]o|[Dd]ear|[Ss]incerely|[Rr]egards|[Ss]igned|[Tt]hank you|[Tt]hanks|[Ff]aithfully|[Bb]est)\s*[:,]?\s+(?:${HONORIFIC}\s+)?(${FULL_NAME})`,
       'g',
     ),
     group: 1,
@@ -216,12 +216,36 @@ export function resolveOverlaps(entities: Entity[]): Entity[] {
 }
 
 /** Run every deterministic detector over the text. */
+/**
+ * Rwanda's 30 districts plus common Kigali neighbourhoods. A place on its own is
+ * not personal data, but next to a person's details it narrows down who they
+ * are, so these are only masked when the document already holds personal data.
+ */
+const RW_PLACES = [
+  'Nyarugenge', 'Gasabo', 'Kicukiro', 'Nyanza', 'Gisagara', 'Nyaruguru', 'Huye', 'Nyamagabe', 'Ruhango', 'Muhanga',
+  'Kamonyi', 'Karongi', 'Rutsiro', 'Rubavu', 'Nyabihu', 'Ngororero', 'Rusizi', 'Nyamasheke', 'Rulindo', 'Gakenke',
+  'Musanze', 'Burera', 'Gicumbi', 'Rwamagana', 'Nyagatare', 'Gatsibo', 'Kayonza', 'Kirehe', 'Ngoma', 'Bugesera',
+  'Kimironko', 'Remera', 'Kacyiru', 'Kimihurura', 'Nyamirambo', 'Kanombe', 'Kibagabaga', 'Gikondo', 'Kagugu',
+  'Kinyinya', 'Gisozi', 'Kabeza', 'Niboye', 'Kanyinya', 'Rebero', 'Gacuriro', 'Nyarutarama', 'Kiyovu', 'Butare', 'Gisenyi',
+];
+const RW_PLACE_RE = new RegExp(`(?<![\\w])(?:${RW_PLACES.join('|')})(?![\\w])`, 'g');
+
 export function detectWithRules(text: string): Entity[] {
   const found = RULES.flatMap((r) => runRule(text, r));
   // A detected person's name may appear elsewhere without a label: catch every mention.
   const names = new Set(found.filter((e) => e.type === 'PERSON').map((e) => e.text));
   const mentions = [...names].flatMap((n) => findAll(text, n, 'PERSON', 'rule'));
-  return resolveOverlaps([...found, ...mentions]);
+  const places: Entity[] =
+    found.length > 0
+      ? [...text.matchAll(RW_PLACE_RE)].map((m) => ({
+          type: 'LOCATION' as const,
+          text: m[0],
+          start: m.index ?? 0,
+          end: (m.index ?? 0) + m[0].length,
+          source: 'rule' as const,
+        }))
+      : [];
+  return resolveOverlaps([...found, ...mentions, ...places]);
 }
 
 function escapeRe(s: string) {

@@ -60,18 +60,26 @@ The most interesting use of on-device AI isn't replacing the cloud. It's **decid
 
 ---
 
-## Demo video script (under 3 minutes)
+## Demo video script (2:50)
 
-| Time | Show | Say |
-|---|---|---|
-| 0:00–0:20 | Clinic letter in Kinga | "Health workers, legal-aid volunteers and HR teams handle letters like this every day: names, ID numbers, diagnoses. Pasting them into a cloud chatbot is a privacy risk. Kinga fixes that with Firebase AI Logic hybrid inference." |
-| 0:20–0:50 | Privacy scan, Deep scan, toggle "What the cloud would see" | "Kinga scans the text on this device, first with local rules, then with Gemini Nano returning structured JSON. Nothing is uploaded to be scanned. This is exactly what the cloud would see." |
-| 0:50–1:15 | Summarize → result badge "Gemini Nano · on device" | "The document is sensitive, and Nano can do this job, so the request uses ONLY_ON_DEVICE. Nothing leaves the laptop." |
-| 1:15–1:55 | Translate → Kinyarwanda → expand "what was sent" | "Kinyarwanda translation needs a bigger model. Kinga masks every personal value, calls Gemini in the cloud with PREFER_IN_CLOUD, and restores the real names locally. Here's the proof: only placeholders were sent." |
-| 1:55–2:15 | Private mode → consent dialog; photo attach | "In Private mode, highly sensitive text is held until you consent. Photos can't be masked, so they never leave the device without your OK." |
-| 2:15–2:35 | DevTools offline → run summarize | "Offline? Gemini Nano keeps working." |
-| 2:35–2:55 | Privacy ledger | "Every request gets a receipt in Firestore: where it ran and what was protected, never the text. App Check, Auth, Firestore and Remote Config power the rest." |
-| 2:55–3:00 | Logo | "Kinga. The cloud never needs to know who you are." |
+Record in desktop Chrome at https://kinga-5d8ad.web.app, browser window about 1280 px wide, light theme.
+For the on-device shots, use Chrome 139+ with `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`
+enabled and click **Enable on-device AI** once *before* recording, so the model is already downloaded.
+If Nano is not available on the recording machine, skip scene 3 and say the line marked *(no Nano)*.
+
+| # | Time | On screen | Voice-over |
+|---|---|---|---|
+| 1 | 0:00–0:15 | The Kinga home page, clinic referral letter loaded. Slowly scroll the letter. | "This is a real kind of document: a clinic referral with a patient's name, national ID, phone number and diabetes diagnosis. People who write letters like this every day could save hours with AI, but pasting it into a chatbot sends all of it to a third party." |
+| 2 | 0:15–0:40 | Point at the 17 coloured chips, the **High** meter and the top metrics. Click **What the cloud would see**. | "Kinga is built on Firebase AI Logic hybrid inference. Before any model sees the text, Kinga scans it on this device, with local rules and Gemini Nano. It found seventeen personal values. And this is exactly what the cloud would see: placeholders like PERSON_1, never the real values." |
+| 3 | 0:40–1:00 | Click **Deep scan** (Nano chip appears), then **Summarize** → **Run privately**. Zoom on the badge **Gemini Nano · on device**. | "The document is highly sensitive and Gemini Nano can do this job, so Kinga uses the ONLY_ON_DEVICE inference mode. The summary is produced on this laptop and nothing is uploaded. Not even the text." *(no Nano: "On a device with Gemini Nano, this summary runs with ONLY_ON_DEVICE and nothing is uploaded at all. Here Nano isn't available, so Kinga does the next safest thing.")* |
+| 4 | 1:00–1:40 | Choose **Translate → Kinyarwanda**, Run. Show the route diagram (Scan → Mask → Generate in cloud → Restore), then the result. Open **Show exactly what was sent**. | "Translating into Kinyarwanda needs a bigger model. So Kinga masks every personal value on the device, sends only the masked text to cloud Gemini with PREFER_IN_CLOUD, and restores the real names locally as the answer streams back. Here's the proof: this is what was sent, and this is what came back. Only placeholders ever left the device." |
+| 5 | 1:40–2:00 | Switch privacy mode to **Private**, Run again. The consent dialog appears. Click **Keep it on this device**. | "Privacy is a choice, not a setting buried in a menu. In Private mode, highly sensitive text is held until you consent, even masked. Photos of documents can't be masked, so they never leave the device without your OK." |
+| 6 | 2:00–2:15 | Load **Public notice**. Point at **0** protected values and sensitivity **None**. Run Summarize. | "When there's no personal data at all, there's nothing to protect. With Nano, Kinga uses PREFER_ON_DEVICE: free and fast on the device, with the cloud as a fallback." |
+| 7 | 2:15–2:35 | Open **Privacy ledger**. | "Every request leaves a receipt in Cloud Firestore: where it ran, how sensitive it was, and what was protected. Never the text itself. App Check protects the Gemini API, anonymous Auth keeps each ledger private, and Remote Config tunes the model and the on-device budget without a redeploy." |
+| 8 | 2:35–2:50 | Back to the workspace, top of page with the logo. | "Kinga means 'protect' in Kinyarwanda. With hybrid AI, the cloud never needs to know who you are. Try it at kinga-5d8ad.web.app." |
+
+**Recording tips:** keep the cursor slow, zoom in (Ctrl +) on the badge and the "what was sent" panel, keep total length under 3:00,
+upload to YouTube as **Public**, and add English captions.
 
 ## Submission checklist
 

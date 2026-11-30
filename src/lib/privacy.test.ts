@@ -138,3 +138,28 @@ describe('routing policy', () => {
     expect(estimateTokens('a'.repeat(400))).toBe(100);
   });
 });
+
+describe('Rwandan places', () => {
+  it('masks districts and neighbourhoods next to personal data', () => {
+    const found = types('My name is Grace Ingabire and I work in the Musanze warehouse. I live in Kimironko.');
+    expect(found).toContain('LOCATION:Musanze');
+    expect(found).toContain('LOCATION:Kimironko');
+  });
+
+  it('leaves places alone in text with no personal data', () => {
+    expect(detectWithRules('Water will be off in Musanze and Huye on Saturday.')).toEqual([]);
+  });
+
+  it('keeps the public sample free of personal data', () => {
+    const pub = SAMPLES.find((s) => s.id === 'public')!;
+    expect(detectWithRules(pub.text)).toEqual([]);
+  });
+});
+
+describe('self-introductions', () => {
+  it('finds names after "my name is" and "I am", but not ordinary verbs', () => {
+    expect(types('My name is Grace Ingabire.')).toContain('PERSON:Grace Ingabire');
+    expect(types('Hello, I am Patrick Nkurunziza from HR.')).toContain('PERSON:Patrick Nkurunziza');
+    expect(detectWithRules('I am writing to ask about the schedule.')).toEqual([]);
+  });
+});

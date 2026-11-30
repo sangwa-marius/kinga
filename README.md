@@ -19,6 +19,12 @@ Built for **#BuildHybridAI 2026** with **Firebase AI Logic hybrid inference** (W
 
 > *Kinga* means "protect" in Kinyarwanda and Kiswahili.
 
+![Kinga workspace: the clinic letter with 17 protected values, high sensitivity and the next route](docs/images/workspace.jpg)
+
+| Masked on device, then cloud | Proof: only placeholders left the device |
+|---|---|
+| ![Privacy route for a Kinyarwanda translation: Scan, Mask, Generate in the cloud, Restore on device](docs/images/translate-route.jpg) | ![What was sent to Gemini and what came back, with placeholders like PERSON_1 instead of real values](docs/images/proof.jpg) |
+
 ---
 
 ## The problem
@@ -61,7 +67,8 @@ unavailable, deterministic local detectors take over. Raw text is **never** uplo
 
 - **Two-layer personal-data detection, 100% local.** Deterministic detectors (emails, phone numbers including Rwandan
   formats, 16-digit Rwandan national IDs, Luhn-checked payment cards, IBANs, account and employee numbers, dates of
-  birth, addresses, health terms) plus a contextual Gemini Nano scan with structured JSON output for names, places,
+  birth, addresses, health terms, and Rwanda's districts and Kigali neighbourhoods when they sit next to personal data)
+  plus a contextual Gemini Nano scan with structured JSON output for names, places,
   organisations and health details.
 - **Reversible pseudonymisation.** Every distinct value becomes a stable placeholder (`[PERSON_1]`, `[PHONE_1]`).
   The vault never leaves the device, and output is restored locally as it streams in, even when the model mangles the
@@ -78,8 +85,8 @@ unavailable, deterministic local detectors take over. Raw text is **never** uplo
   were protected), synced to Firestore under owner-only rules. Receipts contain metadata only, **never** document text.
 - **Three privacy modes:** Private, Balanced and Quality.
 - **Offline-ready PWA.** A service worker caches the app shell, and Gemini Nano works with no connection.
-- **Polished, accessible UI.** Light and dark themes, keyboard focus states, ARIA labels, and a responsive layout down
-  to phone width.
+- **Polished, accessible UI.** Light, dark and system themes, keyboard focus states, ARIA labels, reduced-motion
+  support, and a responsive layout down to phone width. Model output is rendered as safe Markdown (never as HTML).
 
 ## How Firebase is used
 
@@ -94,8 +101,9 @@ unavailable, deterministic local detectors take over. Raw text is **never** uplo
 
 The policy engine is plain, testable TypeScript: [`src/lib/pii.ts`](src/lib/pii.ts) (detection),
 [`src/lib/pseudonymize.ts`](src/lib/pseudonymize.ts) (mask/unmask), [`src/lib/policy.ts`](src/lib/policy.ts)
-(routing) and [`src/lib/tasks.ts`](src/lib/tasks.ts) (prompts), covered by unit tests in
-[`src/lib/privacy.test.ts`](src/lib/privacy.test.ts).
+(routing) and [`src/lib/tasks.ts`](src/lib/tasks.ts) (prompts), covered by 28 unit tests in
+[`src/lib/privacy.test.ts`](src/lib/privacy.test.ts), [`src/lib/scan.test.ts`](src/lib/scan.test.ts) and
+[`src/components/Markdown.test.tsx`](src/components/Markdown.test.tsx), run in CI on every push.
 
 ## Run it locally
 
