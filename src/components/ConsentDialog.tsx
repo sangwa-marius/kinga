@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { Decision } from '../lib/policy';
+import { Cloud } from './icons';
 
 export function ConsentDialog(props: {
   decision: Decision;
@@ -9,16 +10,20 @@ export function ConsentDialog(props: {
   onConfirm: () => void;
 }) {
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const onCancelRef = useRef(props.onCancel);
+  onCancelRef.current = props.onCancel;
+  // Focus once on open; listen for Escape without re-subscribing on every render.
   useEffect(() => {
     cancelRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && props.onCancel();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCancelRef.current();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [props]);
+  }, []);
 
   return (
     <div className="scrim" role="presentation" onClick={props.onCancel}>
       <div className="card dialog" role="dialog" aria-modal="true" aria-labelledby="consent-title" onClick={(e) => e.stopPropagation()}>
+        <div className="dialog-icon"><Cloud /></div>
         <h2 id="consent-title">Send to the cloud?</h2>
         <p>{props.decision.reasons[props.decision.reasons.length - 1]}</p>
         <p>

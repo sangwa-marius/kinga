@@ -8,9 +8,33 @@
       name="description"
       content="Kinga finds personal data on your device with Gemini Nano, masks it, and only then uses cloud AI. Built with Firebase AI Logic hybrid inference."
     />
-    <meta name="theme-color" content="#0b6e5a" />
+    <meta name="theme-color" content="#f6f7f4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b1210" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Kinga · Private-by-default AI for sensitive documents" />
+    <meta
+      property="og:description"
+      content="Gemini Nano finds and masks personal data on your device. Cloud Gemini only ever sees placeholders. Built with Firebase AI Logic hybrid inference."
+    />
+    <meta property="og:url" content="https://kinga-5d8ad.web.app/" />
+    <meta property="og:image" content="https://kinga-5d8ad.web.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://kinga-5d8ad.web.app/og-image.png" />
+    <script>
+      // Apply the saved theme before first paint to avoid a flash.
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem('kinga-theme'); } catch (e) {}
+        var dark = t === 'dark' || (t !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

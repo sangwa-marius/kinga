@@ -30,11 +30,12 @@ import { Header, type View } from './components/Header';
 import { DocumentCard } from './components/DocumentCard';
 import { ScanCard } from './components/ScanCard';
 import { TaskCard } from './components/TaskCard';
-import { RouteCard } from './components/RouteCard';
+import { ROUTE_META, RouteCard } from './components/RouteCard';
 import { OutputCard, type RunState } from './components/OutputCard';
 import { LedgerView } from './components/LedgerView';
 import { AboutView } from './components/AboutView';
 import { ConsentDialog } from './components/ConsentDialog';
+import { Github, Logo } from './components/icons';
 
 const keyOf = (e: Pick<Entity, 'type' | 'text'>) => `${e.type}|${e.text.trim().toLowerCase()}`;
 
@@ -182,11 +183,10 @@ export default function App() {
       const useMask = route === 'masked-cloud' && protectedEntities.length > 0;
       const docText = image && !text.trim() ? '(The document is in the attached image.)' : useMask ? masked.masked : text;
       const prompt = buildPrompt(task, docText, { masked: useMask, language });
-      let imagePart: Part | undefined;
-      if (image) imagePart = await fileToPart(image.file);
 
       setRun({ phase: 'running', route, decision: d, output: '', wire: useMask ? masked.masked : null });
       try {
+        const imagePart: Part | undefined = image ? await fileToPart(image.file) : undefined;
         const res = await runTask({
           route,
           prompt,
@@ -290,6 +290,37 @@ export default function App() {
           )}
 
           {view === 'workspace' && (
+            <section className="intro" aria-labelledby="intro-title">
+              <div className="intro-copy">
+                <span className="eyebrow">
+                  <span className="eyebrow-dot" /> Firebase AI Logic · hybrid inference
+                </span>
+                <h1 id="intro-title">
+                  Use AI on sensitive documents <span className="accent">without exposing anyone.</span>
+                </h1>
+                <p>
+                  Kinga finds personal data on your device, masks it, and only then lets cloud Gemini help. Answers are
+                  restored locally, and every request leaves a privacy receipt.
+                </p>
+              </div>
+              <dl className="glance" aria-label="Privacy at a glance">
+                <div className="glance-item">
+                  <dt>Protected values</dt>
+                  <dd>{plan.protectedEntities.length}</dd>
+                </div>
+                <div className="glance-item">
+                  <dt>Sensitivity</dt>
+                  <dd className={`sens-${plan.sensitivity}`}>{plan.sensitivity}</dd>
+                </div>
+                <div className="glance-item">
+                  <dt>Next route</dt>
+                  <dd style={{ color: ROUTE_META[plan.decision.route].color }}>{ROUTE_META[plan.decision.route].short}</dd>
+                </div>
+              </dl>
+            </section>
+          )}
+
+          {view === 'workspace' && (
             <div className="workspace">
               <div className="col">
                 <DocumentCard
@@ -346,11 +377,19 @@ export default function App() {
         </div>
       </main>
       <footer className="foot">
-        <div className="container">
-          <span>Kinga · private-by-default AI, built with Firebase AI Logic hybrid inference.</span>
-          <span>
-            Your documents are never stored. <a href="https://github.com/sangwa-marius/kinga">Source code</a>
-          </span>
+        <div className="container foot-inner">
+          <div className="foot-brand">
+            <Logo className="foot-mark" />
+            <span>
+              <strong>Kinga</strong> · private-by-default AI, built with Firebase AI Logic hybrid inference.
+            </span>
+          </div>
+          <div className="foot-links">
+            <span>Your documents are never stored.</span>
+            <a href="https://github.com/sangwa-marius/kinga" target="_blank" rel="noreferrer">
+              <Github width={15} height={15} /> Source code
+            </a>
+          </div>
         </div>
       </footer>
       {consent && (

@@ -4,6 +4,9 @@ export function AboutView() {
   return (
     <div>
       <div className="hero">
+        <span className="eyebrow">
+          <span className="eyebrow-dot" /> How Kinga works
+        </span>
         <h1>The cloud never needs to know who you are.</h1>
         <p>
           Clinics, legal-aid desks, HR teams and NGOs handle letters full of names, ID numbers and health details every day.

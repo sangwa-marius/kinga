@@ -14,18 +14,18 @@ export function LedgerView({ receipts, synced }: { receipts: Receipt[]; synced: 
 
   return (
     <div>
-      <div className="hero" style={{ paddingTop: 4 }}>
-        <h1 style={{ fontSize: 28 }}>Privacy ledger</h1>
-        <p style={{ fontSize: 15 }}>
+      <div className="page-head">
+        <h1>Privacy ledger</h1>
+        <p>
           A receipt for every AI request: where it ran and what was protected. Receipts hold metadata only, never your text.
           {synced ? ' Synced to your private Firestore space.' : ' Stored on this device.'}
         </p>
       </div>
-      <div className="stats" style={{ marginTop: 20 }}>
-        <div className="card stat"><div className="num">{total}</div><div className="lbl">AI requests</div></div>
-        <div className="card stat"><div className="num">{total ? Math.round((onDevice / total) * 100) : 0}%</div><div className="lbl">Ran fully on device</div></div>
-        <div className="card stat"><div className="num">{protectedValues}</div><div className="lbl">Personal values protected</div></div>
-        <div className="card stat"><div className="num">{maskedUploads}</div><div className="lbl">Values masked before upload</div></div>
+      <div className="stats">
+        <div className="card stat" style={{ '--k': 'var(--ink-3)' } as React.CSSProperties}><div className="num">{total}</div><div className="lbl">AI requests</div></div>
+        <div className="card stat" style={{ '--k': 'var(--device)' } as React.CSSProperties}><div className="num">{total ? Math.round((onDevice / total) * 100) : 0}%</div><div className="lbl">Ran fully on device</div></div>
+        <div className="card stat" style={{ '--k': 'var(--e-person)' } as React.CSSProperties}><div className="num">{protectedValues}</div><div className="lbl">Personal values protected</div></div>
+        <div className="card stat" style={{ '--k': 'var(--cloud)' } as React.CSSProperties}><div className="num">{maskedUploads}</div><div className="lbl">Values masked before upload</div></div>
       </div>
       <section className="card">
         {receipts.length === 0 ? (

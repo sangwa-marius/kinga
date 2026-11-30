@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { Decision, Route } from '../lib/policy';
 import { MaskedText } from './Highlight';
-import { Chip, Cloud, Copy } from './icons';
+import { Markdown } from './Markdown';
+import { Chip, Cloud, Copy, Shield } from './icons';
 
 export interface RunState {
   phase: 'idle' | 'running' | 'done' | 'error';
@@ -21,9 +22,13 @@ export function OutputCard({ run }: { run: RunState }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     if (!run.output) return;
-    await navigator.clipboard.writeText(run.output);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+    try {
+      await navigator.clipboard.writeText(run.output);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // Clipboard access can be denied (insecure context or permissions); fail quietly.
+    }
   };
   const onDevice = run.source === 'on_device';
 
@@ -49,15 +54,19 @@ export function OutputCard({ run }: { run: RunState }) {
       <div className="card-body" aria-live="polite">
         {run.phase === 'error' && <div className="error">{run.error}</div>}
         {run.phase === 'idle' && (
-          <div className="output empty">
-            <p style={{ margin: 0 }}>
-              Pick a task and press <strong>Run privately</strong>.<br />
+          <div className="output-empty">
+            <span className="output-empty-icon"><Shield /></span>
+            <p>
+              Pick a task and press <strong>Run privately</strong>.
+              <br />
               Kinga chooses the most private route that can do the job.
             </p>
           </div>
         )}
         {(run.phase === 'running' || run.phase === 'done') && (
-          <div className={`output ${run.phase === 'running' ? 'caret' : ''}`}>{run.output || (run.phase === 'running' ? '' : '(empty response)')}</div>
+          <div className={`output ${run.phase === 'running' ? 'caret' : ''}`}>
+            {run.output ? <Markdown text={run.output} /> : run.phase === 'running' ? <p className="muted">Thinking…</p> : <p className="muted">(empty response)</p>}
+          </div>
         )}
         {run.wire && (run.phase === 'done' || run.phase === 'running') && (
           <details className="wire">

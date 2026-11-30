@@ -161,8 +161,15 @@ export async function scanOnDevice(text: string): Promise<DeviceScan> {
 }
 
 export function parseScan(raw: string): DeviceScan {
-  const json = raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1);
-  const data = JSON.parse(json) as Partial<DeviceScan>;
+  const start = raw.indexOf('{');
+  const end = raw.lastIndexOf('}');
+  if (start < 0 || end <= start) throw new Error('The on-device model did not return a valid scan result.');
+  let data: Partial<DeviceScan>;
+  try {
+    data = JSON.parse(raw.slice(start, end + 1)) as Partial<DeviceScan>;
+  } catch {
+    throw new Error('The on-device model returned malformed JSON. Local rules still protect this text.');
+  }
   const sensitivity = (['none', 'low', 'medium', 'high'] as const).includes(data.sensitivity as Sensitivity)
     ? (data.sensitivity as Sensitivity)
     : 'medium';

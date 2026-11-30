@@ -1,6 +1,6 @@
 // Kinga service worker: caches the app shell so the on-device workflow works offline.
 // API traffic (Firebase, Gemini) is never cached.
-const CACHE = 'kinga-shell-v1';
+const CACHE = 'kinga-shell-v2';
 const SHELL = ['/', '/index.html', '/icon.svg', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
