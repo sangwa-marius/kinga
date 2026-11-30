@@ -305,7 +305,7 @@ export default function App() {
               </div>
               <dl className="glance" aria-label="Privacy at a glance">
                 <div className="glance-item">
-                  <dt>Protected values</dt>
+                  <dt>Protected</dt>
                   <dd>{plan.protectedEntities.length}</dd>
                 </div>
                 <div className="glance-item">
