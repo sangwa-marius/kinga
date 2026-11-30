@@ -26,7 +26,7 @@ export const Logo = (p: SVGProps<SVGSVGElement>) => {
         </linearGradient>
       </defs>
       <rect width="64" height="64" rx="14" fill={`url(#${id})`} />
-      <image href="/logo-mark.png" x="10" y="13.4" width="44" height="38.2" />
+      <image href="/logo-mark.png" x="6" y="9.4" width="52" height="45.2" />
     </svg>
   );
 };
