@@ -1,0 +1,33 @@
+rules_version = '2';
+
+// Kinga stores privacy receipts only: metadata about where an AI request ran
+// and how many values were protected. Never document text.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/receipts/{receiptId} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly([
+             'createdAt', 'task', 'taskLabel', 'route', 'source', 'mode', 'sensitivity',
+             'protectedCounts', 'maskedValues', 'charsIn', 'ms', 'usedImage'
+           ])
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.route in ['local', 'hybrid', 'masked-cloud']
+        && request.resource.data.source in ['on_device', 'in_cloud']
+        && request.resource.data.taskLabel is string
+        && request.resource.data.taskLabel.size() < 80
+        && request.resource.data.protectedCounts is map
+        && request.resource.data.charsIn is int
+        && request.resource.data.ms is int;
+
+      // Receipts are an audit trail: they cannot be edited.
+      allow update: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

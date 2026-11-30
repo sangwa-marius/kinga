@@ -1,0 +1,29 @@
+{
+  "parameters": {
+    "cloud_model": {
+      "defaultValue": { "value": "gemini-3.5-flash-lite" },
+      "description": "Cloud-hosted Gemini model used for masked-cloud and fallback requests.",
+      "valueType": "STRING"
+    },
+    "device_token_limit": {
+      "defaultValue": { "value": "6000" },
+      "description": "Maximum estimated input tokens routed to Gemini Nano (the on-device limit is 9216 including output).",
+      "valueType": "NUMBER"
+    },
+    "default_privacy_mode": {
+      "defaultValue": { "value": "balanced" },
+      "description": "Default privacy mode: private | balanced | quality.",
+      "valueType": "STRING"
+    },
+    "image_input_enabled": {
+      "defaultValue": { "value": "true" },
+      "description": "Allow attaching JPEG/PNG photos of documents.",
+      "valueType": "BOOLEAN"
+    },
+    "banner_message": {
+      "defaultValue": { "value": "" },
+      "description": "Optional announcement shown at the top of the workspace.",
+      "valueType": "STRING"
+    }
+  }
+}

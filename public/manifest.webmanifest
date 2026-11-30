@@ -1,0 +1,10 @@
+{
+  "name": "Kinga: Private-by-default AI",
+  "short_name": "Kinga",
+  "description": "Find and mask personal data on your device before using cloud AI.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f4ef",
+  "theme_color": "#0b6e5a",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

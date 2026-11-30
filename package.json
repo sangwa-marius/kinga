@@ -1,0 +1,35 @@
+{
+  "name": "kinga",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Private-by-default AI for sensitive documents: on-device PII detection and masking with Gemini Nano, cloud Gemini only on masked text. Built with Firebase AI Logic hybrid inference.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sangwa-marius/kinga.git"
+  },
+  "homepage": "https://github.com/sangwa-marius/kinga#readme",
+  "keywords": ["firebase", "firebase-ai-logic", "gemini-nano", "hybrid-inference", "privacy", "pii", "chrome-built-in-ai"],
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "deploy": "npm run build && firebase deploy"
+  },
+  "dependencies": {
+    "firebase": "^13.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}
