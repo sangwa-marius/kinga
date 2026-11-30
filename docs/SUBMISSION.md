@@ -60,7 +60,7 @@ The most interesting use of on-device AI isn't replacing the cloud. It's **decid
 
 ---
 
-## Demo video script (2:50)
+## Demo video script (final cut: 2:14)
 
 Record in desktop Chrome at https://kinga-5d8ad.web.app, browser window about 1280 px wide, light theme.
 For the on-device shots, use Chrome 139+ with `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`

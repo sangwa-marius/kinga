@@ -145,13 +145,36 @@ export function watchUser(cb: (user: User | null) => void): () => void {
     cb(null);
     return () => {};
   }
-  const unsub = onAuthStateChanged(s.auth, (user) => {
-    if (user) cb(user);
-    else
-      signInAnonymously(s.auth).catch((err) => {
-        console.warn('[kinga] Anonymous sign-in unavailable', err);
+  const auth = s.auth;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let attempt = 0;
+  let pending = false;
+  // On a slow first visit the App Check (reCAPTCHA) token can take longer than
+  // Auth's request timeout, so a failed sign-in is retried with backoff and
+  // again whenever the browser comes back online.
+  const signIn = () => {
+    clearTimeout(timer);
+    if (auth.currentUser || pending || !navigator.onLine) return;
+    pending = true;
+    signInAnonymously(auth)
+      .catch((err) => {
+        console.warn('[kinga] Anonymous sign-in failed, retrying', err);
         cb(null);
+        attempt += 1;
+        timer = setTimeout(signIn, Math.min(2000 * 2 ** attempt, 30_000));
+      })
+      .finally(() => {
+        pending = false;
       });
+  };
+  const unsub = onAuthStateChanged(auth, (user) => {
+    if (user) cb(user);
+    else signIn();
   });
-  return unsub;
+  window.addEventListener('online', signIn);
+  return () => {
+    unsub();
+    clearTimeout(timer);
+    window.removeEventListener('online', signIn);
+  };
 }
