@@ -27,7 +27,7 @@ import { loadLocalReceipts, recordReceipt, watchReceipts, type Receipt } from '.
 import { SAMPLES } from './lib/samples';
 import { buildPrompt, getTask, type LanguageCode, type TaskId } from './lib/tasks';
 import { Header, type View } from './components/Header';
-import { DocumentCard } from './components/DocumentCard';
+import { DocumentCard, MAX_IMAGES, type DocImage } from './components/DocumentCard';
 import { ScanCard } from './components/ScanCard';
 import { TaskCard } from './components/TaskCard';
 import { ROUTE_META, RouteCard } from './components/RouteCard';
@@ -61,7 +61,8 @@ export default function App() {
 
   const [sampleId, setSampleId] = useState<string | null>(SAMPLES[0].id);
   const [text, setText] = useState(SAMPLES[0].text);
-  const [image, setImage] = useState<{ file: File; url: string } | null>(null);
+  const [images, setImages] = useState<DocImage[]>([]);
+  const hasImages = images.length > 0;
 
   const [deviceScan, setDeviceScan] = useState<{ forText: string; result: DeviceScan } | null>(null);
   const [scanning, setScanning] = useState(false);
@@ -142,11 +143,11 @@ export default function App() {
         online,
         task,
         deviceTokenLimit: config.deviceTokenLimit,
-        hasImage: Boolean(image),
+        hasImage: hasImages,
       });
       return { all, protectedEntities: prot, sensitivity, masked: mask(text, prot), decision };
     },
-    [text, released, mode, online, task, config.deviceTokenLimit, image],
+    [text, released, mode, online, task, config.deviceTokenLimit, hasImages],
   );
 
   const plan = useMemo(() => buildPlan(aiFresh, deviceReady), [buildPlan, aiFresh, deviceReady]);
@@ -181,16 +182,21 @@ export default function App() {
     async (route: Route, p: Plan) => {
       const { protectedEntities, masked, sensitivity, decision: d } = p;
       const useMask = route === 'masked-cloud' && protectedEntities.length > 0;
-      const docText = image && !text.trim() ? '(The document is in the attached image.)' : useMask ? masked.masked : text;
+      const docText =
+        hasImages && !text.trim()
+          ? `(The document is in the ${images.length === 1 ? 'attached image' : `${images.length} attached images, in order`}.)`
+          : useMask
+            ? masked.masked
+            : text;
       const prompt = buildPrompt(task, docText, { masked: useMask, language });
 
       setRun({ phase: 'running', route, decision: d, output: '', wire: useMask ? masked.masked : null });
       try {
-        const imagePart: Part | undefined = image ? await fileToPart(image.file) : undefined;
+        const imageParts: Part[] = await Promise.all(images.map((img) => fileToPart(img.file)));
         const res = await runTask({
           route,
           prompt,
-          image: imagePart,
+          images: imageParts,
           outputLanguage: taskId === 'translate' ? language : 'en',
           onText: (soFar) =>
             setRun((r) => ({ ...r, output: useMask ? unmask(soFar, masked.vault) : soFar, rawOutput: soFar })),
@@ -212,14 +218,14 @@ export default function App() {
           maskedValues: useMask ? masked.replaced : 0,
           charsIn: text.length,
           ms: res.ms,
-          usedImage: Boolean(image),
+          usedImage: hasImages,
         });
         if (!user) setReceipts((list) => [receipt, ...list]);
       } catch (err) {
         setRun((r) => ({ ...r, phase: 'error', error: friendlyError(err, route) }));
       }
     },
-    [image, text, task, language, taskId, user, mode],
+    [images, hasImages, text, task, language, taskId, user, mode],
   );
 
   const onRun = useCallback(async () => {
@@ -332,12 +338,25 @@ export default function App() {
                     setText(t);
                     setSampleId(null);
                   }}
-                  image={image}
+                  images={images}
                   imageEnabled={config.imageInputEnabled}
-                  onImage={(file) => {
-                    if (image) URL.revokeObjectURL(image.url);
-                    setImage(file ? { file, url: URL.createObjectURL(file) } : null);
-                  }}
+                  onAddImages={(files) =>
+                    setImages((list) => [
+                      ...list,
+                      ...files.slice(0, MAX_IMAGES - list.length).map((file) => ({
+                        id: crypto.randomUUID(),
+                        file,
+                        url: URL.createObjectURL(file),
+                      })),
+                    ])
+                  }
+                  onRemoveImage={(id) =>
+                    setImages((list) => {
+                      const gone = list.find((i) => i.id === id);
+                      if (gone) URL.revokeObjectURL(gone.url);
+                      return list.filter((i) => i.id !== id);
+                    })
+                  }
                 />
                 <ScanCard
                   text={text}
@@ -365,7 +384,7 @@ export default function App() {
                   onMode={setMode}
                   busy={run.phase === 'running' || scanning}
                   onRun={onRun}
-                  disabled={!text.trim() && !image}
+                  disabled={!text.trim() && !hasImages}
                 />
                 <RouteCard decision={plan.decision} run={run} hasMaskables={plan.protectedEntities.length > 0} />
                 <OutputCard run={run} />
@@ -395,7 +414,7 @@ export default function App() {
       {consent && (
         <ConsentDialog
           decision={consent.decision}
-          hasImage={Boolean(image)}
+          imageCount={images.length}
           maskedCount={consent.masked.replaced}
           onCancel={() => setConsent(null)}
           onConfirm={() => {

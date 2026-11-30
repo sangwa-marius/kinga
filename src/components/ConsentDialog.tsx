@@ -4,7 +4,7 @@ import { Cloud } from './icons';
 
 export function ConsentDialog(props: {
   decision: Decision;
-  hasImage: boolean;
+  imageCount: number;
   maskedCount: number;
   onCancel: () => void;
   onConfirm: () => void;
@@ -27,8 +27,8 @@ export function ConsentDialog(props: {
         <h2 id="consent-title">Send to the cloud?</h2>
         <p>{props.decision.reasons[props.decision.reasons.length - 1]}</p>
         <p>
-          {props.hasImage
-            ? 'Images cannot be masked. The photo will be sent to Gemini in the cloud through Firebase AI Logic.'
+          {props.imageCount > 0
+            ? `Photos cannot be masked. ${props.imageCount === 1 ? 'The photo' : `All ${props.imageCount} photos`} will be sent to Gemini in the cloud through Firebase AI Logic.`
             : `${props.maskedCount} personal value${props.maskedCount === 1 ? '' : 's'} will be replaced with placeholders first and restored on this device afterwards.`}
         </p>
         <p className="card-sub">Nothing is stored by Kinga. Only a metadata receipt is added to your ledger.</p>
@@ -37,7 +37,7 @@ export function ConsentDialog(props: {
             Keep it on this device
           </button>
           <button className="btn primary" onClick={props.onConfirm}>
-            {props.hasImage ? 'Send image' : 'Send masked text'}
+            {props.imageCount > 1 ? `Send ${props.imageCount} photos` : props.imageCount === 1 ? 'Send photo' : 'Send masked text'}
           </button>
         </div>
       </div>

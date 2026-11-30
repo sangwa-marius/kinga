@@ -200,14 +200,15 @@ export async function runTask(opts: {
   route: Route;
   prompt: string;
   outputLanguage?: string;
-  image?: Part;
+  images?: Part[];
   onText: (soFar: string) => void;
 }): Promise<RunResult> {
   if (opts.route === 'held' || opts.route === 'unavailable') throw new Error(`Route "${opts.route}" cannot run.`);
-  const key: ModelKey = opts.image ? (opts.route === 'local' ? 'local-image' : 'cloud') : ROUTE_MODEL[opts.route];
+  const hasImages = (opts.images?.length ?? 0) > 0;
+  const key: ModelKey = hasImages ? (opts.route === 'local' ? 'local-image' : 'cloud') : ROUTE_MODEL[opts.route];
   const lang = opts.outputLanguage && ['en', 'es', 'ja'].includes(opts.outputLanguage) ? opts.outputLanguage : 'en';
   const started = performance.now();
-  const request: string | (string | Part)[] = opts.image ? [opts.prompt, opts.image] : opts.prompt;
+  const request: string | (string | Part)[] = hasImages ? [opts.prompt, ...(opts.images ?? [])] : opts.prompt;
   const result = await model(key, key === 'cloud' ? 'en' : lang).generateContentStream(request);
   let text = '';
   for await (const chunk of result.stream) {

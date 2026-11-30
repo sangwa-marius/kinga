@@ -3,17 +3,30 @@ import type { Sample } from '../lib/samples';
 import { estimateTokens } from '../lib/policy';
 import { Image as ImageIcon, X } from './icons';
 
+/** A photo of a (paper) document attached to the request. */
+export interface DocImage {
+  id: string;
+  file: File;
+  url: string;
+}
+
+/** Photos per request; keeps the prompt within the on-device model's context. */
+export const MAX_IMAGES = 5;
+
 export function DocumentCard(props: {
   samples: Sample[];
   sampleId: string | null;
   onSample: (id: string) => void;
   text: string;
   onText: (t: string) => void;
-  image: { file: File; url: string } | null;
+  images: DocImage[];
   imageEnabled: boolean;
-  onImage: (file: File | null) => void;
+  onAddImages: (files: File[]) => void;
+  onRemoveImage: (id: string) => void;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const count = props.images.length;
+  const canAdd = count < MAX_IMAGES;
   return (
     <section className="card" aria-labelledby="doc-title">
       <div className="card-head">
@@ -45,32 +58,43 @@ export function DocumentCard(props: {
           <span className="spacer" />
           {props.imageEnabled && (
             <>
-              {props.image ? (
-                <span className="image-pill">
-                  <img src={props.image.url} alt="Attached document" />
-                  <span>{props.image.file.name.slice(0, 22)}</span>
-                  <button className="btn ghost sm" aria-label="Remove image" onClick={() => props.onImage(null)}>
-                    <X width={14} height={14} />
-                  </button>
-                </span>
-              ) : (
+              {canAdd && (
                 <button className="btn sm" onClick={() => fileRef.current?.click()}>
-                  <ImageIcon width={15} height={15} /> Add photo of a document
+                  <ImageIcon width={15} height={15} />
+                  {count === 0 ? 'Add photos of a document' : `Add more photos (${count}/${MAX_IMAGES})`}
                 </button>
               )}
               <input
                 ref={fileRef}
                 type="file"
                 accept="image/png,image/jpeg"
+                multiple
                 hidden
                 onChange={(e) => {
-                  props.onImage(e.target.files?.[0] ?? null);
+                  const files = Array.from(e.target.files ?? []).filter((f) => /^image\/(png|jpeg)$/.test(f.type));
+                  if (files.length) props.onAddImages(files);
                   e.target.value = '';
                 }}
               />
             </>
           )}
         </div>
+        {props.imageEnabled && count > 0 && (
+          <ul className="image-list" aria-label={`${count} attached photo${count === 1 ? '' : 's'}`}>
+            {props.images.map((img, i) => (
+              <li key={img.id} className="image-pill">
+                <img src={img.url} alt={`Attached page ${i + 1}`} />
+                <span title={img.file.name}>
+                  {i + 1}. {img.file.name.length > 22 ? `${img.file.name.slice(0, 20)}…` : img.file.name}
+                </span>
+                <button className="btn ghost sm" aria-label={`Remove ${img.file.name}`} onClick={() => props.onRemoveImage(img.id)}>
+                  <X width={14} height={14} />
+                </button>
+              </li>
+            ))}
+            {!canAdd && <li className="image-limit">Up to {MAX_IMAGES} photos per request</li>}
+          </ul>
+        )}
       </div>
     </section>
   );

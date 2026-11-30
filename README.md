@@ -79,7 +79,7 @@ unavailable, deterministic local detectors take over. Raw text is **never** uplo
   `inferenceSource` from each response shows whether it actually ran on the device or in the cloud.
 - **Five tasks:** summarise, extract action items, draft a reply, plain-language rewrite, and translate (English,
   French, Kiswahili, Kinyarwanda, Spanish).
-- **Photo input.** Attach a JPEG/PNG of a paper document. It is processed by multimodal Gemini Nano, and it is never
+- **Photo input.** Attach up to five JPEG/PNG photos of a paper document (for example, each page of a letter). They are processed by multimodal Gemini Nano, and they are never
   sent to the cloud without explicit consent, because images can't be masked.
 - **Privacy ledger.** A receipt for every request (route, where it ran, sensitivity, how many values of each type
   were protected), synced to Firestore under owner-only rules. Receipts contain metadata only, **never** document text.

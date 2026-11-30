@@ -76,7 +76,7 @@ export function decideRoute(p: PolicyInput): Decision {
 
   reasons.unshift(
     p.hasImage
-      ? 'An image cannot be masked, so it is treated as fully sensitive.'
+      ? 'Photos cannot be masked, so they are treated as fully sensitive.'
       : `${p.entityCount} personal-data item${p.entityCount === 1 ? '' : 's'} detected (${p.sensitivity} sensitivity).`,
   );
 
@@ -86,7 +86,7 @@ export function decideRoute(p: PolicyInput): Decision {
     return { route: 'local', reasons: [...reasons, 'Processed raw on this device. Nothing is uploaded.'] };
   }
   if (deviceCanDoIt && p.mode === 'quality' && p.hasImage) {
-    return { route: 'local', reasons: [...reasons, 'Images are always processed on this device.'] };
+    return { route: 'local', reasons: [...reasons, 'Photos are always processed on this device.'] };
   }
 
   if (!p.online) {
@@ -103,7 +103,7 @@ export function decideRoute(p: PolicyInput): Decision {
       reasons: [
         ...reasons,
         p.hasImage
-          ? 'Sending the image to the cloud needs your explicit consent.'
+          ? 'Sending photos to the cloud needs your explicit consent.'
           : 'Private mode: highly sensitive text needs your consent before masked cloud processing.',
       ],
     };
