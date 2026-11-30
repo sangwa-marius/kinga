@@ -75,9 +75,9 @@ The most interesting use of on-device AI isn't replacing the cloud. It's **decid
 
 ## Submission checklist
 
-- [ ] Firebase project set up (AI Logic with the Gemini Developer API, App Check, Anonymous Auth, Firestore), as in the README
-- [ ] `npm run deploy` and the hosted URL added to the README and to Devpost
-- [ ] App Check debug token or reCAPTCHA key registered so judges can use the hosted app
+- [x] Firebase project set up (AI Logic with the Gemini Developer API, App Check, Anonymous Auth, Firestore), as in the README
+- [x] `npm run deploy` and the hosted URL (https://kinga-5d8ad.web.app) added to the README and to Devpost
+- [x] App Check reCAPTCHA key registered so judges can use the hosted app
 - [ ] Demo video (3 minutes or less, English) uploaded to YouTube as **Public**
 - [ ] Devpost form: platform **Web**, repository URL, video URL, hosted URL, the text above, and testing instructions (copy the "Testing guide for judges" from the README)
 - [ ] Every team member added to the Devpost project and individually eligible

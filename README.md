@@ -10,6 +10,8 @@ Answers are re-identified locally, and every request leaves a privacy receipt.
 
 Built for **#BuildHybridAI 2026** with **Firebase AI Logic hybrid inference** (Web / Chrome).
 
+**[Live demo: kinga-5d8ad.web.app](https://kinga-5d8ad.web.app)**
+
 [![CI](https://github.com/sangwa-marius/kinga/actions/workflows/ci.yml/badge.svg)](https://github.com/sangwa-marius/kinga/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-0b6e5a.svg)](LICENSE)
 
@@ -137,7 +139,7 @@ npm run deploy                     # builds, then deploys Hosting, Firestore rul
 
 ## Testing guide for judges
 
-1. Open the hosted app in **desktop Chrome** (with the Nano flag above for the full hybrid experience).
+1. Open the hosted app at **https://kinga-5d8ad.web.app** in **desktop Chrome** (with the Nano flag above for the full hybrid experience).
 2. Choose **Clinic referral letter**. The privacy scan highlights 17+ values instantly; click **Deep scan** to add Gemini Nano's contextual findings.
 3. Switch the preview to **What the cloud would see**.
 4. Run **Summarize** in *Balanced* mode. With Nano it runs **on device** (badge: "Gemini Nano · on device").
