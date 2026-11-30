@@ -1,7 +1,7 @@
 // Kinga service worker: caches the app shell so the on-device workflow works offline.
 // API traffic (Firebase, Gemini) is never cached.
-const CACHE = 'kinga-shell-v3';
-const SHELL = ['/', '/index.html', '/icon.svg', '/manifest.webmanifest', '/icon-192.png'];
+const CACHE = 'kinga-shell-v4';
+const SHELL = ['/', '/index.html', '/icon.svg', '/logo-mark.png', '/manifest.webmanifest', '/icon-192.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 // Precache the shell plus every hashed bundle index.html references, so the app

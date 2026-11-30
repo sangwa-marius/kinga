@@ -12,26 +12,21 @@ const base = (props: SVGProps<SVGSVGElement>) => ({
 });
 
 /**
- * The Kinga mark: a shield holding a "K" whose arm is a bracket around a dot,
- * a protected value kept safe inside a placeholder.
+ * The Kinga mark: a hand-drawn "K" whose arrows push forward, on the brand tile.
+ * The white artwork lives in /logo-mark.png (also used for the app icons).
  */
 export const Logo = (p: SVGProps<SVGSVGElement>) => {
   const id = useId();
   return (
     <svg viewBox="0 0 64 64" aria-hidden="true" {...p}>
       <defs>
-        <linearGradient id={id} x1="14" y1="6" x2="50" y2="58" gradientUnits="userSpaceOnUse">
+        <linearGradient id={id} x1="0" y1="0" x2="0.45" y2="1">
           <stop offset="0" stopColor="#19C39A" />
           <stop offset="1" stopColor="#0A5C4B" />
         </linearGradient>
       </defs>
-      <path
-        d="M32 4.5 51.6 11.8a4 4 0 0 1 2.6 3.8V30c0 13.6-9 24.6-22.2 29.5C18.8 54.6 9.8 43.6 9.8 30V15.6a4 4 0 0 1 2.6-3.8L32 4.5Z"
-        fill={`url(#${id})`}
-      />
-      <path d="M23.5 19.5v25" stroke="#fff" strokeWidth="6" strokeLinecap="round" fill="none" />
-      <path d="M41.5 19.5 30 32l11.5 12.5" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      <circle cx="41.5" cy="32" r="3.6" fill="#B6F5DF" />
+      <rect width="64" height="64" rx="14" fill={`url(#${id})`} />
+      <image href="/logo-mark.png" x="10" y="13.4" width="44" height="38.2" />
     </svg>
   );
 };
