@@ -8,6 +8,7 @@ import {
 import { getAuth, onAuthStateChanged, signInAnonymously, type Auth, type User } from 'firebase/auth';
 import { getFirestore, type Firestore } from 'firebase/firestore';
 import {
+  activate,
   fetchAndActivate,
   getRemoteConfig,
   getValue,
@@ -117,7 +118,9 @@ export async function loadRemoteConfig(): Promise<KingaConfig> {
   const s = getServices();
   if (!s) return DEFAULT_CONFIG;
   try {
-    await fetchAndActivate(s.remoteConfig);
+    // Offline, the cached (or default) values are used; fetching would only fail.
+    if (navigator.onLine) await fetchAndActivate(s.remoteConfig);
+    else await activate(s.remoteConfig);
   } catch (err) {
     console.warn('[kinga] Remote Config fetch failed, using defaults', err);
   }

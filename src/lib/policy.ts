@@ -54,7 +54,9 @@ export function decideRoute(p: PolicyInput): Decision {
   if (!p.online && !p.deviceReady) {
     return {
       route: 'unavailable',
-      reasons: ['You are offline and the on-device model is not ready on this browser.'],
+      reasons: [
+        'You are offline and the on-device model (Gemini Nano) is not ready in this browser. The privacy scan still works offline; enable on-device AI to run tasks without a connection.',
+      ],
     };
   }
 
